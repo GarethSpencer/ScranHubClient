@@ -4,6 +4,7 @@ import type GroupVenueResult from "../../models/results/GroupVenueResult";
 import type RatingVenueResult from "../../models/results/generic/RatingVenueResult";
 import type RatingOptionResult from "../../models/results/generic/RatingOptionResult";
 import VenueBreakdownBody from "./VenueBreakdownBody";
+import VenueRatingsShareButton from "./VenueRatingsShareButton";
 
 interface Props {
   venue: GroupVenueResult | null;
@@ -36,9 +37,20 @@ const VenueBreakdownModal = ({
     dialogClassName="group-venue-modal"
   >
     <Modal.Header closeButton>
-      <Modal.Title as="h2">
-        {venue ? `Ratings: ${venue.venueName}` : "Ratings"}
-      </Modal.Title>
+      <div className="d-flex flex-grow-1 align-items-center justify-content-between me-2">
+        <Modal.Title as="h2">
+          {venue ? `Ratings: ${venue.venueName}` : "Ratings"}
+        </Modal.Title>
+        <VenueRatingsShareButton
+          venue={venue}
+          qualityRatings={qualityRatings}
+          costRatings={costRatings}
+          vibeRatings={vibeRatings}
+          qualityOptions={qualityOptions}
+          costOptions={costOptions}
+          vibeOptions={vibeOptions}
+        />
+      </div>
     </Modal.Header>
     <Modal.Body>
       {isLoading ? (

@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { MAX_VENUE_NAME_LENGTH } from "../../constants/validation";
 import { useState } from "react";
 import Table from "react-bootstrap/Table";
@@ -12,7 +12,10 @@ import {
   useCreateRating,
   useInvalidateRatingQueries,
 } from "../../api/controllerHooks/useRatingController";
-import { useUpdateGroupVenue } from "../../api/controllerHooks/useGroupVenueController";
+import {
+  useGetGroupVenue,
+  useUpdateGroupVenue,
+} from "../../api/controllerHooks/useGroupVenueController";
 import { todayDateInputValue } from "../../lib/date";
 import useToast from "../../contexts/toast/useToast";
 import TableStatus from "../../components/common/TableStatus";
@@ -59,6 +62,18 @@ const BASE_COLUMNS: VenueListingColumn[] = [
 
 const GroupVenuesPage = () => {
   const { id = "" } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const linkedVenueId = searchParams.get("venueId") ?? "";
+  const isLinkedRatingsView = searchParams.get("venueView") === "ratings";
+  const { data: linkedVenueData } = useGetGroupVenue(
+    id,
+    isLinkedRatingsView ? linkedVenueId : "",
+  );
+  const linkedRatingsVenue =
+    linkedVenueData?.groupVenue?.groupVenueId === linkedVenueId &&
+    linkedVenueData.groupVenue.groupId === id
+      ? linkedVenueData.groupVenue
+      : null;
 
   const isMobile = useIsMobile();
 
@@ -106,6 +121,21 @@ const GroupVenuesPage = () => {
     },
   );
   const [noRatingVenueId, setNoRatingVenueId] = useState<string | null>(null);
+
+  const closeRatingsModal = () => {
+    setRatingsVenue(null);
+    if (!isLinkedRatingsView) return;
+
+    setSearchParams(
+      (previousParams) => {
+        const nextParams = new URLSearchParams(previousParams);
+        nextParams.delete("venueId");
+        nextParams.delete("venueView");
+        return nextParams;
+      },
+      { replace: true },
+    );
+  };
 
   const refreshRatings = async (groupVenueId: string) => {
     setRefreshingRatingsCount((count) => count + 1);
@@ -347,15 +377,15 @@ const GroupVenuesPage = () => {
             onVenueRefreshStart={handleVenueRefreshStart}
             onVenueRefreshComplete={handleVenueRefreshComplete}
           />
-          <VenueRatingsModal
-            groupId={id}
-            venue={ratingsVenue}
-            onClose={() => setRatingsVenue(null)}
-            onRatingsSaved={completeRatingsUpdate}
-            onRefreshRatings={refreshRatings}
-          />
         </>
       )}
+      <VenueRatingsModal
+        groupId={id}
+        venue={isLinkedRatingsView ? linkedRatingsVenue : ratingsVenue}
+        onClose={closeRatingsModal}
+        onRatingsSaved={completeRatingsUpdate}
+        onRefreshRatings={refreshRatings}
+      />
 
       {showSearch && (
         <Form onSubmit={(e) => e.preventDefault()}>
