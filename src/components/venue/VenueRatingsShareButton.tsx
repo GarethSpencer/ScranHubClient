@@ -28,7 +28,14 @@ const ratingLine = (
 
   const ratingCount = options.length;
   const ratingOrder = selectedOption.displayOrder;
-  const filledCount = Math.max(1, ratingCount - ratingOrder);
+  const goodness =
+    ratingCount > 1
+      ? (ratingCount - ratingOrder) / (ratingCount - 1)
+      : 1;
+  const filledCount = Math.min(
+    ratingCount,
+    Math.max(1, Math.round(goodness * ratingCount)),
+  );
   const color =
     ratingOrder <= 1
       ? "🟩"
@@ -36,7 +43,7 @@ const ratingLine = (
         ? "🟥"
         : "🟨";
 
-      return `${label}: ${color.repeat(filledCount)}${"⬛".repeat(
+  return `${label}: ${color.repeat(filledCount)}${"⬛".repeat(
     Math.max(0, ratingCount - filledCount),
   )}`;
 };
@@ -67,7 +74,7 @@ const VenueRatingsShareButton = ({
     ratingLine("Quality", qualityRatings, qualityOptions, currentUserId),
     ratingLine("Cost", costRatings, costOptions, currentUserId),
     ratingLine("Vibe", vibeRatings, vibeOptions, currentUserId),
-    `Give your own here ${venueUrl.toString()}`,
+    `Add yours at ${venueUrl.toString()}`,
   ].join("\n");
 
   return (
