@@ -30,9 +30,9 @@ const ratingLine = (
   const ratingOrder = selectedOption.displayOrder;
   const filledCount = Math.max(1, ratingCount - ratingOrder);
   const color =
-    ratingOrder <= 2
+    ratingOrder <= 1
       ? "🟩"
-      : ratingOrder > options.length - 2
+      : ratingOrder >= options.length - 1
         ? "🟥"
         : "🟨";
 
