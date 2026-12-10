@@ -1,16 +1,11 @@
 import ProgressBar from "react-bootstrap/ProgressBar";
+import { variantForGoodness } from "../../lib/rating.ts";
 import type RatingOptionResult from "../../models/results/generic/RatingOptionResult";
 
 interface Props {
   average?: number;
   options: RatingOptionResult[];
 }
-
-const variantForGoodness = (goodness: number) => {
-  if (goodness > 2 / 3) return "success";
-  if (goodness > 1 / 3) return "warning";
-  return "danger";
-};
 
 const nearestLabel = (options: RatingOptionResult[], average: number) =>
   options.reduce((closest, option) =>

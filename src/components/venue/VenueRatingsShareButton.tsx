@@ -1,5 +1,6 @@
 import { FaShareNodes } from "react-icons/fa6";
 import { useGetCurrentUser } from "../../api/controllerHooks/useUserController";
+import { variantForGoodness } from "../../lib/rating.ts";
 import type GroupVenueResult from "../../models/results/GroupVenueResult";
 import type RatingOptionResult from "../../models/results/generic/RatingOptionResult";
 import type RatingVenueResult from "../../models/results/generic/RatingVenueResult";
@@ -24,27 +25,31 @@ const ratingLine = (
   const selectedOption = options.find(
     (option) => option.optionId === rating?.optionId,
   );
-  if (!selectedOption || options.length === 0) return `${label}: Not rated`;
+  if (!selectedOption) return null;
 
-  const ratingCount = options.length;
-  const ratingOrder = selectedOption.displayOrder;
-  const goodness =
-    ratingCount > 1
-      ? (ratingCount - ratingOrder) / (ratingCount - 1)
-      : 1;
-  const filledCount = Math.min(
-    ratingCount,
-    Math.max(1, Math.round(goodness * ratingCount)),
+  const squareCount = options.length - 1;
+  if (squareCount <= 0) return null;
+
+  const sortedOptions = [...options].sort(
+    (a, b) => a.displayOrder - b.displayOrder,
   );
+  const selectedIndex = sortedOptions.findIndex(
+    (option) => option.optionId === selectedOption.optionId,
+  );
+  const filledCount = squareCount - selectedIndex;
+  const ratingRatio = filledCount / squareCount;
+  const colorByVariant = {
+    success: "🟩",
+    warning: "🟨",
+    danger: "🟥",
+  };
   const color =
-    ratingOrder <= 1
-      ? "🟩"
-      : ratingOrder >= options.length - 1
-        ? "🟥"
-        : "🟨";
+    filledCount === 0
+      ? "⬛"
+      : colorByVariant[variantForGoodness(ratingRatio)];
 
   return `${label}: ${color.repeat(filledCount)}${"⬛".repeat(
-    Math.max(0, ratingCount - filledCount),
+    squareCount - filledCount,
   )}`;
 };
 
@@ -75,7 +80,9 @@ const VenueRatingsShareButton = ({
     ratingLine("Cost", costRatings, costOptions, currentUserId),
     ratingLine("Vibe", vibeRatings, vibeOptions, currentUserId),
     `Add yours at ${venueUrl.toString()}`,
-  ].join("\n");
+  ]
+    .filter((line): line is string => line !== null)
+    .join("\n");
 
   return (
     <a
